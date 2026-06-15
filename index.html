@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Aizawa Attractor - Aligned Equations | 3D Strange Attractor with Following Sphere</title>
+    <!-- MathJax for proper LaTeX rendering with alignment -->
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" id="MathJax-script" async></script>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            font-family: 'Segoe UI', 'Monaco', 'Menlo', 'Consolas', monospace;
+        }
+        /* Equations Panel - with aligned equations using LaTeX aligned environment */
+        #equations-panel {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(12px);
+            border-radius: 16px;
+            padding: 18px 24px;
+            color: #f0f0f0;
+            border-right: 4px solid #ff3366;
+            border-top: 1px solid rgba(255,255,255,0.2);
+            border-left: 1px solid rgba(255,255,255,0.1);
+            pointer-events: none;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+            min-width: 280px;
+            max-width: 380px;
+        }
+        #equations-panel h3 {
+            margin: 0 0 12px 0;
+            font-size: 1.2rem;
+            letter-spacing: 1px;
+            color: #ff88aa;
+            text-align: center;
+            border-bottom: 1px solid #ff6680;
+            display: inline-block;
+            width: 100%;
+        }
+        .eq-latex {
+            font-size: 1rem;
+            margin: 8px 0;
+            background: rgba(0,0,0,0.5);
+            padding: 12px 12px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .eq-latex mjx-container {
+            font-size: 1.05rem;
+        }
+        .params-list {
+            margin-top: 12px;
+            font-size: 0.8rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            border-top: 1px solid #444;
+            padding-top: 10px;
+        }
+        .param-badge {
+            background: #1e1e2e;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-family: monospace;
+        }
+        #controls {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            background: rgba(20, 20, 30, 0.92);
+            backdrop-filter: blur(12px);
+            border-radius: 12px;
+            padding: 15px 20px;
+            color: white;
+            z-index: 100;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: space-between;
+            align-items: flex-end;
+            font-family: 'Segoe UI', sans-serif;
+            border: 1px solid rgba(255,255,255,0.2);
+            pointer-events: auto;
+            font-size: 13px;
+        }
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            background: rgba(0,0,0,0.6);
+            padding: 8px 12px;
+            border-radius: 8px;
+            min-width: 85px;
+        }
+        .control-group label {
+            font-size: 11px;
+            letter-spacing: 1px;
+            opacity: 0.8;
+        }
+        .control-group span {
+            font-weight: bold;
+            color: #ffaa66;
+        }
+        input {
+            cursor: pointer;
+            background: #222;
+            border: none;
+            color: white;
+            accent-color: #ff3366;
+        }
+        .param-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            flex: 2;
+        }
+        button {
+            background: #ff3366;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 30px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: monospace;
+        }
+        button:hover {
+            background: #ff6680;
+            transform: scale(1.02);
+        }
+        .status {
+            font-size: 11px;
+            background: #000000aa;
+            padding: 4px 8px;
+            border-radius: 20px;
+            font-family: monospace;
+        }
+        @media (max-width: 800px) {
+            .control-group { min-width: 70px; }
+            .param-row { gap: 8px; }
+            #controls { flex-direction: column; align-items: stretch; }
+            #equations-panel { top: 10px; right: 10px; padding: 12px 16px; max-width: 280px; }
+            .eq-latex mjx-container { font-size: 0.85rem; }
+        }
+        .note {
+            font-size: 10px;
+            text-align: center;
+            margin-top: 8px;
+            opacity: 0.7;
+        }
+    </style>
+</head>
+<body>
+    <!-- EQUATIONS PANEL WITH ALIGNED EQUATIONS USING LaTeX aligned environment -->
+    <div id="equations-panel">
+        <h3>🌀 AIZAWA ATTRACTOR</h3>
+        <div class="eq-latex">
+            \[
+            \begin{aligned}
+            \frac{dx}{dt} &= (z - b)\,x - d\,y \\[4pt]
+            \frac{dy}{dt} &= d\,x + (z - b)\,y \\[4pt]
+            \frac{dz}{dt} &= c + a z - \frac{z^3}{3} - (x^2+y^2)(1 + e z) + f z x^3
+            \end{aligned}
+            \]
+        </div>
+        <div class="params-list" id="param-badges">
+            <span class="param-badge">\(a = 0.95\)</span>
+            <span class="param-badge">\(b = 0.70\)</span>
+            <span class="param-badge">\(c = 0.60\)</span>
+            <span class="param-badge">\(d = 3.50\)</span>
+            <span class="param-badge">\(e = 0.25\)</span>
+            <span class="param-badge">\(f = 0.10\)</span>
+        </div>
+        <div class="note">⚡ tunable parameters below | aligned equations | sphere follows trail tip</div>
+    </div>
+
+    <div id="controls">
+        <div style="display: flex; gap: 8px; align-items: center;">
+            <div class="status" id="pointCount">Points: 0</div>
+            <div class="status">🔴 Sphere = current position</div>
+        </div>
+        <div class="param-row">
+            <div class="control-group"><label>a = <span id="val_a">0.95</span></label><input type="range" id="a_slider" min="0.5" max="1.5" step="0.01" value="0.95"></div>
+            <div class="control-group"><label>b = <span id="val_b">0.70</span></label><input type="range" id="b_slider" min="0.0" max="1.5" step="0.01" value="0.70"></div>
+            <div class="control-group"><label>c = <span id="val_c">0.60</span></label><input type="range" id="c_slider" min="0.0" max="1.5" step="0.01" value="0.60"></div>
+            <div class="control-group"><label>d = <span id="val_d">3.50</span></label><input type="range" id="d_slider" min="2.0" max="5.0" step="0.05" value="3.50"></div>
+            <div class="control-group"><label>e = <span id="val_e">0.25</span></label><input type="range" id="e_slider" min="0.0" max="0.8" step="0.01" value="0.25"></div>
+            <div class="control-group"><label>f = <span id="val_f">0.10</span></label><input type="range" id="f_slider" min="-0.2" max="0.5" step="0.01" value="0.10"></div>
+        </div>
+        <div style="display: flex; gap: 10px;">
+            <button id="resetBtn">⟳ Reset View</button>
+            <button id="clearTrailBtn">🗑️ Clear Trail</button>
+        </div>
+    </div>
+
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.128.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.128.0/examples/jsm/"
+            }
+        }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+
+        // --- setup scene ---
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x030617);
+        scene.fog = new THREE.FogExp2(0x030617, 0.0025);
+
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(12, 8, 15);
+        camera.lookAt(0, 0, 0);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        document.body.appendChild(renderer.domElement);
+
+        const labelRenderer = new CSS2DRenderer();
+        labelRenderer.setSize(window.innerWidth, window.innerHeight);
+        labelRenderer.domElement.style.position = 'absolute';
+        labelRenderer.domElement.style.top = '0px';
+        labelRenderer.domElement.style.left = '0px';
+        labelRenderer.domElement.style.pointerEvents = 'none';
+        document.body.appendChild(labelRenderer.domElement);
+
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        controls.autoRotate = false;
+        controls.enableZoom = true;
+        controls.zoomSpeed = 1.2;
+        controls.rotateSpeed = 1.0;
+        controls.target.set(0, 0, 0);
+
+        // --- lighting ---
+        const ambientLight = new THREE.AmbientLight(0x1a1a2e);
+        scene.add(ambientLight);
+        const dirLight = new THREE.DirectionalLight(0xffffff, 0.7);
+        dirLight.position.set(2, 3, 1.5);
+        scene.add(dirLight);
+        const backLight = new THREE.PointLight(0x5577aa, 0.5);
+        backLight.position.set(-2, 1, -3);
+        scene.add(backLight);
+        const fillLight = new THREE.PointLight(0xffaa77, 0.3);
+        fillLight.position.set(1, 2, 2);
+        scene.add(fillLight);
+
+        // --- VISIBLE AXES (enhanced) ---
+        // X axis - Red
+        const xAxisLine = new THREE.Line(
+            new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-8, 0, 0), new THREE.Vector3(8, 0, 0)]),
+            new THREE.LineBasicMaterial({ color: 0xff3333, linewidth: 2 })
+        );
+        scene.add(xAxisLine);
+        // Y axis - Green
+        const yAxisLine = new THREE.Line(
+            new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, -6, 0), new THREE.Vector3(0, 7, 0)]),
+            new THREE.LineBasicMaterial({ color: 0x33ff33, linewidth: 2 })
+        );
+        scene.add(yAxisLine);
+        // Z axis - Blue
+        const zAxisLine = new THREE.Line(
+            new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, -7), new THREE.Vector3(0, 0, 8)]),
+            new THREE.LineBasicMaterial({ color: 0x3399ff, linewidth: 2 })
+        );
+        scene.add(zAxisLine);
+        
+        // Arrow helpers
+        function addArrow(direction, origin, color, size = 0.35, length = 0.8) {
+            const arrowGroup = new THREE.Group();
+            const cylinder = new THREE.Mesh(
+                new THREE.CylinderGeometry(size*0.4, size*0.4, length, 6),
+                new THREE.MeshStandardMaterial({ color: color, emissive: color, emissiveIntensity: 0.3 })
+            );
+            cylinder.position.y = length / 2;
+            const cone = new THREE.Mesh(
+                new THREE.ConeGeometry(size, size*1.2, 8),
+                new THREE.MeshStandardMaterial({ color: color, emissive: color, emissiveIntensity: 0.4 })
+            );
+            cone.position.y = length + size*0.6;
+            arrowGroup.add(cylinder);
+            arrowGroup.add(cone);
+            if (direction === 'x') {
+                arrowGroup.rotation.z = -Math.PI / 2;
+                arrowGroup.position.set(origin.x + 7.8, origin.y, origin.z);
+            } else if (direction === 'y') {
+                arrowGroup.position.set(origin.x, origin.y + 6.5, origin.z);
+            } else if (direction === 'z') {
+                arrowGroup.rotation.x = Math.PI / 2;
+                arrowGroup.position.set(origin.x, origin.y, origin.z + 7.5);
+            }
+            scene.add(arrowGroup);
+        }
+        addArrow('x', new THREE.Vector3(0, 0, 0), 0xff6666, 0.32, 0.75);
+        addArrow('y', new THREE.Vector3(0, 0, 0), 0x66ff66, 0.32, 0.75);
+        addArrow('z', new THREE.Vector3(0, 0, 0), 0x66aaff, 0.32, 0.75);
+        
+        const gridHelper = new THREE.GridHelper(22, 20, 0x88aaff, 0x335588);
+        gridHelper.position.y = -3.5;
+        gridHelper.material.transparent = true;
+        gridHelper.material.opacity = 0.4;
+        scene.add(gridHelper);
+        
+        // Axis labels (CSS2D)
+        function addAxisLabel(text, color, position) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            div.style.color = color;
+            div.style.fontSize = '18px';
+            div.style.fontWeight = 'bold';
+            div.style.fontFamily = 'monospace';
+            div.style.background = 'rgba(0,0,0,0.6)';
+            div.style.padding = '2px 10px';
+            div.style.borderRadius = '20px';
+            div.style.border = `1px solid ${color}`;
+            const label = new CSS2DObject(div);
+            label.position.copy(position);
+            scene.add(label);
+        }
+        addAxisLabel('+X', '#ff8888', new THREE.Vector3(8.5, -0.3, 0));
+        addAxisLabel('-X', '#ff8888', new THREE.Vector3(-8.2, -0.3, 0));
+        addAxisLabel('+Y', '#88ff88', new THREE.Vector3(0, 7.5, 0));
+        addAxisLabel('-Y', '#88ff88', new THREE.Vector3(0, -6.2, 0));
+        addAxisLabel('+Z', '#8888ff', new THREE.Vector3(0, -0.3, 8.2));
+        addAxisLabel('-Z', '#8888ff', new THREE.Vector3(0, -0.3, -7.8));
+        
+        // Tick marks
+        const tickMat = new THREE.MeshStandardMaterial({ color: 0x88aaff, emissive: 0x224466 });
+        for (let x = -7; x <= 7; x += 1) if (Math.abs(x) > 0.1) { const t = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.15, 0.15), tickMat); t.position.set(x, 0, 0); scene.add(t); }
+        for (let y = -5; y <= 6; y += 1) if (Math.abs(y) > 0.1) { const t = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.05, 0.15), tickMat); t.position.set(0, y, 0); scene.add(t); }
+        for (let z = -6; z <= 7; z += 1) if (Math.abs(z) > 0.1) { const t = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.15, 0.05), tickMat); t.position.set(0, 0, z); scene.add(t); }
+        
+        // Starfield
+        const starGeo = new THREE.BufferGeometry();
+        const starCount = 1500;
+        const starPos = new Float32Array(starCount * 3);
+        for (let i = 0; i < starCount; i++) {
+            starPos[i*3] = (Math.random() - 0.5) * 260;
+            starPos[i*3+1] = (Math.random() - 0.5) * 140;
+            starPos[i*3+2] = (Math.random() - 0.5) * 120 - 50;
+        }
+        starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+        const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.08, transparent: true, opacity: 0.6 }));
+        scene.add(stars);
+        
+        // --- Aizawa attractor simulation ---
+        let params = { a: 0.95, b: 0.7, c: 0.6, d: 3.5, e: 0.25, f: 0.1 };
+        const dt = 0.0075;
+        let currentState = { x: 0.12, y: 0.03, z: 0.12 };
+        let positionsHistory = [];
+        const maxPoints = 20000;
+        
+        // Trail line
+        let lineGeometry = new THREE.BufferGeometry();
+        let lineMaterial = new THREE.LineBasicMaterial({ color: 0xff66aa, linewidth: 2, transparent: true, opacity: 0.85 });
+        let trailLine = new THREE.Line(lineGeometry, lineMaterial);
+        scene.add(trailLine);
+        
+        // Glowing point cloud
+        let pointCloudGeo = new THREE.BufferGeometry();
+        let pointCloudMat = new THREE.PointsMaterial({ color: 0xff77cc, size: 0.07, transparent: true, blending: THREE.AdditiveBlending });
+        let pointCloud = new THREE.Points(pointCloudGeo, pointCloudMat);
+        scene.add(pointCloud);
+        
+        // --- SPHERE THAT FOLLOWS THE TRAIL TIP (current position) ---
+        const followerSphere = new THREE.Mesh(
+            new THREE.SphereGeometry(0.22, 32, 32),
+            new THREE.MeshStandardMaterial({ color: 0xff3366, emissive: 0xff2266, emissiveIntensity: 0.8, roughness: 0.2, metalness: 0.1 })
+        );
+        scene.add(followerSphere);
+        
+        const followLight = new THREE.PointLight(0xff4488, 0.8, 12);
+        followLight.intensity = 0.6;
+        scene.add(followLight);
+        
+        const haloMat = new THREE.MeshPhongMaterial({ color: 0xff6699, emissive: 0xff2266, transparent: true, opacity: 0.25 });
+        const haloSphere = new THREE.Mesh(new THREE.SphereGeometry(0.38, 16, 16), haloMat);
+        scene.add(haloSphere);
+        
+        // Derivative functions
+        function deriv(x, y, z, p) {
+            const dx = (z - p.b) * x - p.d * y;
+            const dy = p.d * x + (z - p.b) * y;
+            const dz = p.c + p.a * z - (z*z*z)/3.0 - (x*x + y*y) * (1.0 + p.e * z) + p.f * z * x*x*x;
+            return { dx, dy, dz };
+        }
+        
+        function rk4Step(state, p, stepSize) {
+            let { x, y, z } = state;
+            const k1 = deriv(x, y, z, p);
+            const k2x = x + 0.5 * stepSize * k1.dx;
+            const k2y = y + 0.5 * stepSize * k1.dy;
+            const k2z = z + 0.5 * stepSize * k1.dz;
+            const k2 = deriv(k2x, k2y, k2z, p);
+            const k3x = x + 0.5 * stepSize * k2.dx;
+            const k3y = y + 0.5 * stepSize * k2.dy;
+            const k3z = z + 0.5 * stepSize * k2.dz;
+            const k3 = deriv(k3x, k3y, k3z, p);
+            const k4x = x + stepSize * k3.dx;
+            const k4y = y + stepSize * k3.dy;
+            const k4z = z + stepSize * k3.dz;
+            const k4 = deriv(k4x, k4y, k4z, p);
+            const newX = x + stepSize * (k1.dx + 2*k2.dx + 2*k3.dx + k4.dx) / 6.0;
+            const newY = y + stepSize * (k1.dy + 2*k2.dy + 2*k3.dy + k4.dy) / 6.0;
+            const newZ = z + stepSize * (k1.dz + 2*k2.dz + 2*k3.dz + k4.dz) / 6.0;
+            return { x: newX, y: newY, z: newZ };
+        }
+        
+        function updateVisuals() {
+            // Update line geometry
+            const vertices = [];
+            for (let p of positionsHistory) vertices.push(p.x, p.y, p.z);
+            if (trailLine.geometry) trailLine.geometry.dispose();
+            const newLineGeo = new THREE.BufferGeometry();
+            newLineGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(vertices), 3));
+            trailLine.geometry = newLineGeo;
+            
+            // Update point cloud
+            const pts = [];
+            for (let p of positionsHistory) pts.push(p.x, p.y, p.z);
+            if (pointCloud.geometry) pointCloud.geometry.dispose();
+            const newPointGeo = new THREE.BufferGeometry();
+            newPointGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pts), 3));
+            pointCloud.geometry = newPointGeo;
+            
+            document.getElementById('pointCount').innerText = `Points: ${positionsHistory.length}`;
+            
+            // Update sphere position to the latest point
+            if (positionsHistory.length > 0) {
+                const latest = positionsHistory[positionsHistory.length - 1];
+                followerSphere.position.set(latest.x, latest.y, latest.z);
+                haloSphere.position.set(latest.x, latest.y, latest.z);
+                followLight.position.set(latest.x, latest.y, latest.z);
+            }
+        }
+        
+        function resetSimulationPath() {
+            currentState = { x: 0.1 + (Math.random() - 0.5)*0.08, y: (Math.random() - 0.5)*0.08, z: 0.1 };
+            positionsHistory = [];
+            updateVisuals();
+        }
+        
+        function warmupSimulation() {
+            let warmState = { x: 0.12, y: 0.02, z: 0.1 };
+            for (let i = 0; i < 500; i++) warmState = rk4Step(warmState, params, dt);
+            currentState = warmState;
+            positionsHistory = [];
+            for (let i = 0; i < 3000; i++) {
+                currentState = rk4Step(currentState, params, dt);
+                positionsHistory.push(new THREE.Vector3(currentState.x, currentState.y, currentState.z));
+                if (positionsHistory.length > maxPoints) positionsHistory.shift();
+            }
+            updateVisuals();
+        }
+        
+        function updateLatexBadges() {
+            const container = document.getElementById('param-badges');
+            if (container) {
+                const badges = container.querySelectorAll('.param-badge');
+                if (badges.length >= 6) {
+                    badges[0].innerHTML = `\\(a = ${params.a.toFixed(3)}\\)`;
+                    badges[1].innerHTML = `\\(b = ${params.b.toFixed(3)}\\)`;
+                    badges[2].innerHTML = `\\(c = ${params.c.toFixed(3)}\\)`;
+                    badges[3].innerHTML = `\\(d = ${params.d.toFixed(3)}\\)`;
+                    badges[4].innerHTML = `\\(e = ${params.e.toFixed(3)}\\)`;
+                    badges[5].innerHTML = `\\(f = ${params.f.toFixed(3)}\\)`;
+                    if (window.MathJax) MathJax.typesetPromise ? MathJax.typesetPromise() : MathJax.typeset();
+                }
+            }
+        }
+        
+        function updateParameters() {
+            params.a = parseFloat(document.getElementById('a_slider').value);
+            params.b = parseFloat(document.getElementById('b_slider').value);
+            params.c = parseFloat(document.getElementById('c_slider').value);
+            params.d = parseFloat(document.getElementById('d_slider').value);
+            params.e = parseFloat(document.getElementById('e_slider').value);
+            params.f = parseFloat(document.getElementById('f_slider').value);
+            document.getElementById('val_a').innerText = params.a.toFixed(3);
+            document.getElementById('val_b').innerText = params.b.toFixed(3);
+            document.getElementById('val_c').innerText = params.c.toFixed(3);
+            document.getElementById('val_d').innerText = params.d.toFixed(3);
+            document.getElementById('val_e').innerText = params.e.toFixed(3);
+            document.getElementById('val_f').innerText = params.f.toFixed(3);
+            updateLatexBadges();
+        }
+        
+        let stepsPerFrame = 3;
+        function integrateSystem(steps) {
+            for (let i = 0; i < steps; i++) {
+                const newState = rk4Step(currentState, params, dt);
+                currentState = newState;
+                const newPoint = new THREE.Vector3(currentState.x, currentState.y, currentState.z);
+                positionsHistory.push(newPoint);
+                if (positionsHistory.length > maxPoints) positionsHistory.shift();
+            }
+        }
+        
+        let hue = 0.55;
+        function updateTrailColor() {
+            hue = (hue + 0.0015) % 1.0;
+            const col = new THREE.Color().setHSL(0.58 + Math.sin(hue * Math.PI * 2) * 0.08, 0.9, 0.65);
+            lineMaterial.color = col;
+            const pointCol = new THREE.Color().setHSL(0.62 + Math.cos(hue * 1.7) * 0.1, 1.0, 0.7);
+            pointCloudMat.color = pointCol;
+            const intensity = 0.7 + Math.sin(Date.now() * 0.012) * 0.2;
+            followLight.intensity = intensity;
+            followerSphere.material.emissiveIntensity = 0.5 + Math.sin(Date.now() * 0.015) * 0.3;
+        }
+        
+        // UI event bindings
+        const sliders = ['a_slider', 'b_slider', 'c_slider', 'd_slider', 'e_slider', 'f_slider'];
+        sliders.forEach(id => document.getElementById(id).addEventListener('input', () => updateParameters()));
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            camera.position.set(12, 8, 15);
+            controls.target.set(0, 0, 0);
+            controls.update();
+        });
+        document.getElementById('clearTrailBtn').addEventListener('click', () => resetSimulationPath());
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            labelRenderer.setSize(window.innerWidth, window.innerHeight);
+        });
+        
+        // Decorative dust
+        const dustGeo = new THREE.BufferGeometry();
+        const dustCount = 1000;
+        const dustPositions = new Float32Array(dustCount * 3);
+        for (let i = 0; i < dustCount; i++) {
+            dustPositions[i*3] = (Math.random() - 0.5) * 20;
+            dustPositions[i*3+1] = (Math.random() - 0.5) * 14;
+            dustPositions[i*3+2] = (Math.random() - 0.5) * 16;
+        }
+        dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3));
+        const dustField = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0x77aaff, size: 0.045, transparent: true, opacity: 0.25 }));
+        scene.add(dustField);
+        
+        // Initialize
+        warmupSimulation();
+        updateLatexBadges();
+        
+        // Animation loop
+        let lastFrame = performance.now();
+        function animate() {
+            const now = performance.now();
+            lastFrame = now;
+            integrateSystem(stepsPerFrame);
+            updateVisuals();
+            updateTrailColor();
+            
+            stars.rotation.y += 0.0003;
+            stars.rotation.x += 0.00015;
+            dustField.rotation.y += 0.0002;
+            dustField.rotation.x += 0.0001;
+            
+            controls.update();
+            renderer.render(scene, camera);
+            labelRenderer.render(scene, camera);
+            requestAnimationFrame(animate);
+        }
+        animate();
+        
+        console.log('Aizawa Attractor | Equations aligned at = sign | Sphere follows trail | Axes visible');
+    </script>
+</body>
+</html>
