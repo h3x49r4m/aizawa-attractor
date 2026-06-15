@@ -8,8 +8,8 @@ The Aizawa Attractor is defined by the following system of equations, where the 
 
 $$
 \begin{aligned}
-\frac{dx}{dt} &= (z - b)\,x - d\,y \\
-\frac{dy}{dt} &= d\,x + (z - b)\,y \\
+\frac{dx}{dt} &= (z - b)x - dy \\
+\frac{dy}{dt} &= dx + (z - b)y \\
 \frac{dz}{dt} &= c + a z - \\frac{z^3}{3} - (x^2+y^2)(1 + e z) + f z x^3
 \end{aligned}
 $$
